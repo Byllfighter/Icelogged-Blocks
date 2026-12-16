@@ -37,7 +37,7 @@ public class FrostedIceBlockMixin {
     private boolean fewerNeigboursThan(BlockState instance, Object o) {
         if (instance.is((Block) o)) return true;
         if (o == this) {
-            instance.is(CommonClass.FROSTED_ICELOGGED_BLOCK.get());
+            instance.is(CommonClass.FROSTED_ICELOGGED_BLOCK.get())  ;
         }
         return false;
     }

@@ -20,11 +20,11 @@ import net.minecraft.world.level.redstone.Orientation;
 import org.jetbrains.annotations.Nullable;
 
 public class FrostedIceloggedBlock extends IceloggedBlock implements EntityBlock {
-    public static final MapCodec<FrostedIceloggedBlock> CODEC = simpleCodec(FrostedIceloggedBlock::new);
+    //public static final MapCodec<FrostedIceloggedBlock> CODEC = simpleCodec(FrostedIceloggedBlock::new);
 
-    public MapCodec<? extends FrostedIceloggedBlock> codec() {
-        return CODEC;
-    }
+    //public MapCodec<? extends FrostedIceloggedBlock> codec() {
+    //    return CODEC;
+    //}
 
     public FrostedIceloggedBlock(Properties properties) {
         super(properties);
@@ -116,5 +116,10 @@ public class FrostedIceloggedBlock extends IceloggedBlock implements EntityBlock
 
     protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         return ItemStack.EMPTY;
+    }
+
+    @Override
+    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
+
     }
 }

@@ -1,13 +1,12 @@
 package com.nottouchedgrass.icelogged.mixin;
 
 import com.nottouchedgrass.icelogged.CommonClass;
-import com.nottouchedgrass.icelogged.Constants;
 import com.nottouchedgrass.icelogged.blockentities.FrostedIceloggedBlockEntity;
 import com.nottouchedgrass.icelogged.blockentities.IceloggedBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Vec3i;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.item.enchantment.effects.ReplaceDisk;
@@ -47,60 +46,63 @@ public abstract class ReplaceDiskMixin {
                     value = "TAIL"
             )
     )
-    private void init(LevelBasedValue radius, LevelBasedValue height, Vec3i offset, Optional<BlockPredicate> allPredicates, BlockStateProvider blockState, Optional triggerGameEvent, CallbackInfo ci) {
-        if (blockState instanceof SimpleStateProvider simpleStateProvider) {
-            if (((SimpleStateProviderAccessor)simpleStateProvider)._IceloggedBlocks$getBlockState().is(Blocks.FROSTED_ICE)) {
-                if (allPredicates.isPresent()) {
-                    BlockPredicate blockPredicate = allPredicates.get();
-                    try {
-                        if (blockPredicate.getClass() == Class.forName("net.minecraft.world.level.levelgen.blockpredicates.AllOfPredicate")) {
+    private void init(LevelBasedValue radius, LevelBasedValue height, Vec3i offset, Optional<BlockPredicate> allPredicates, Holder<BlockStateProvider> blockStateHolder, Optional triggerGameEvent, CallbackInfo ci) {
+        if (blockStateHolder.isBound()) {
+            BlockStateProvider blockState = blockStateHolder.value();
+            if (blockState instanceof SimpleStateProvider simpleStateProvider) {
+                if (((SimpleStateProviderAccessor)(Object) simpleStateProvider)._IceloggedBlocks$getBlockState().is(Blocks.FROSTED_ICE)) {
+                    if (allPredicates.isPresent()) {
+                        BlockPredicate blockPredicate = allPredicates.get();
+                        try {
+                            if (blockPredicate.getClass() == Class.forName("net.minecraft.world.level.levelgen.blockpredicates.AllOfPredicate")) {
 
-                            Field field = Class.forName("net.minecraft.world.level.levelgen.blockpredicates.CombiningPredicate").getDeclaredField("predicates");
-                            field.setAccessible(true);
+                                Field field = Class.forName("net.minecraft.world.level.levelgen.blockpredicates.CombiningPredicate").getDeclaredField("predicates");
+                                field.setAccessible(true);
 
-                            List<BlockPredicate> predicates = (List<BlockPredicate>) field.get(blockPredicate);
+                                List<BlockPredicate> predicates = (List<BlockPredicate>) field.get(blockPredicate);
 
-                            Class<?> matchingFluidsPredicateClass = Class.forName("net.minecraft.world.level.levelgen.blockpredicates.MatchingFluidsPredicate");
-                            Field fluidsField = matchingFluidsPredicateClass.getDeclaredField("fluids");
-                            fluidsField.setAccessible(true);
+                                Class<?> matchingFluidsPredicateClass = Class.forName("net.minecraft.world.level.levelgen.blockpredicates.MatchingFluidsPredicate");
+                                Field fluidsField = matchingFluidsPredicateClass.getDeclaredField("fluids");
+                                fluidsField.setAccessible(true);
 
-                            Class<?> matchingBlocksPredicateClass = Class.forName("net.minecraft.world.level.levelgen.blockpredicates.MatchingBlocksPredicate");
-                            Field blocksField = matchingBlocksPredicateClass.getDeclaredField("blocks");
-                            blocksField.setAccessible(true);
+                                Class<?> matchingBlocksPredicateClass = Class.forName("net.minecraft.world.level.levelgen.blockpredicates.MatchingBlocksPredicate");
+                                Field blocksField = matchingBlocksPredicateClass.getDeclaredField("blocks");
+                                blocksField.setAccessible(true);
 
-                            List<BlockPredicate> newPredicates = new ArrayList<>(predicates);
+                                List<BlockPredicate> newPredicates = new ArrayList<>(predicates);
 
-                            for (BlockPredicate predicate : predicates) {
+                                for (BlockPredicate predicate : predicates) {
 
-                                if (predicate.getClass() == matchingFluidsPredicateClass) {
-                                    this._IceloggedBlocks$canBeIcelogged = false;
-                                    HolderSet<Fluid> fluids = (HolderSet<Fluid>) fluidsField.get(predicate);
-                                    if (fluids.size() == 1 && fluids.get(0).value() == Fluids.WATER) {
-                                        this._IceloggedBlocks$canBeIcelogged = true;
-                                    } else {
-                                        break;
+                                    if (predicate.getClass() == matchingFluidsPredicateClass) {
+                                        this._IceloggedBlocks$canBeIcelogged = false;
+                                        HolderSet<Fluid> fluids = (HolderSet<Fluid>) fluidsField.get(predicate);
+                                        if (fluids.size() == 1 && fluids.get(0).value() == Fluids.WATER) {
+                                            this._IceloggedBlocks$canBeIcelogged = true;
+                                        } else {
+                                            break;
+                                        }
+                                    }
+
+                                    if (predicate.getClass() == matchingBlocksPredicateClass) {
+                                        this._IceloggedBlocks$canBeIcelogged = false;
+                                        HolderSet<Block> blocks = (HolderSet<Block>) blocksField.get(predicate);
+                                        if (blocks.size() == 1 && blocks.get(0).value() == Blocks.WATER) {
+                                            this._IceloggedBlocks$canBeIcelogged = true;
+                                            newPredicates.remove(predicate);
+                                            newPredicates.add(BlockPredicate.matchesFluids(Fluids.WATER));
+                                        } else {
+                                            break;
+                                        }
                                     }
                                 }
 
-                                if (predicate.getClass() == matchingBlocksPredicateClass) {
-                                    this._IceloggedBlocks$canBeIcelogged = false;
-                                    HolderSet<Block> blocks = (HolderSet<Block>) blocksField.get(predicate);
-                                    if (blocks.size() == 1 && blocks.get(0).value() == Blocks.WATER) {
-                                        this._IceloggedBlocks$canBeIcelogged = true;
-                                        newPredicates.remove(predicate);
-                                        newPredicates.add(BlockPredicate.matchesFluids(Fluids.WATER));
-                                    } else {
-                                        break;
-                                    }
-                                }
+                                //((ReplaceDiskAccessor) this)._IceloggedBlocks$setPredicate(Optional.of(BlockPredicate.allOf(newPredicates)));
+                                this.predicate = Optional.of(BlockPredicate.allOf(newPredicates));
                             }
-
-                            //((ReplaceDiskAccessor) this)._IceloggedBlocks$setPredicate(Optional.of(BlockPredicate.allOf(newPredicates)));
-                            this.predicate = Optional.of(BlockPredicate.allOf(newPredicates));
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                            throw new RuntimeException(e);
                         }
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        throw new RuntimeException(e);
                     }
                 }
             }

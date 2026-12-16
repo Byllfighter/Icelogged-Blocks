@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
@@ -26,11 +27,11 @@ import net.minecraft.world.level.storage.TagValueInput;
 import org.jetbrains.annotations.Nullable;
 
 public class IceloggedBlock extends HalfTransparentBlock implements EntityBlock {
-    public static final MapCodec<IceloggedBlock> CODEC = simpleCodec(IceloggedBlock::new);
+    //public static final MapCodec<IceloggedBlock> CODEC = simpleCodec(IceloggedBlock::new);
 
-    public MapCodec<? extends IceloggedBlock> codec() {
-        return CODEC;
-    }
+    //public MapCodec<? extends IceloggedBlock> codec() {
+    //    return CODEC;
+    //}
 
     public IceloggedBlock(Properties properties) {
         super(properties);
@@ -54,10 +55,19 @@ public class IceloggedBlock extends HalfTransparentBlock implements EntityBlock 
         return super.skipRendering(state, neighborState, direction);
     }
 
-    public void playerDestroy(Level level, Player player, BlockPos blockPos, BlockState blockState, @org.jspecify.annotations.Nullable BlockEntity blockEntity, ItemStack itemStack) {
-        super.playerDestroy(level, player, blockPos, blockState, blockEntity, itemStack);
-        if (!EnchantmentHelper.hasTag(itemStack, EnchantmentTags.PREVENTS_ICE_MELTING)) {
-            this.melt(blockState, level, blockPos, blockEntity);
+    public void playerDestroy(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, ItemStack destroyedWith) {
+        super.playerDestroy(level, player, pos, state, blockEntity, destroyedWith);
+        if (!EnchantmentHelper.hasTag(destroyedWith, EnchantmentTags.PREVENTS_ICE_MELTING)) {
+            if ((Boolean)level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)) {
+                level.removeBlock(pos, false);
+                return;
+            }
+
+            BlockState belowState = level.getBlockState(pos.below());
+            if (belowState.is(BlockTags.ICE_MELTS_WHEN_DESTROYED_ABOVE) || belowState.liquid()) {
+                //level.setBlockAndUpdate(pos, meltsInto());
+                this.melt(state, level, pos, blockEntity);
+            }
         }
     }
 
@@ -71,7 +81,7 @@ public class IceloggedBlock extends HalfTransparentBlock implements EntityBlock 
     protected void melt(BlockState blockState, Level level, BlockPos blockPos, BlockEntity blockEntity) {
         if (blockEntity instanceof IceloggedBlockEntity iceloggedBlockEntity) {
             BlockState below = level.getBlockState(blockPos.below());
-            boolean hasWater = (!level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, blockPos)) && (below.blocksMotion() || below.liquid());
+            boolean hasWater = (!level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, blockPos)) /*&& (below.blocksMotion() || below.liquid()) Don't remember what was that... */;
             if (iceloggedBlockEntity.innerState.isPresent()) {
                 BlockState innerState = iceloggedBlockEntity.innerState.get();
                 if (hasWater) {

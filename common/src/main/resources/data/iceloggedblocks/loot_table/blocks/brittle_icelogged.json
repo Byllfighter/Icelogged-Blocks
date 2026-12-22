@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": "minecraft:tool/can_silk_touch",
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "iceloggedblocks:icelogged"
+            ],
+            "source": "block_entity"
+          },
+          "name": "iceloggedblocks:brittle_icelogged"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "minecraft:blocks/ice"
+}

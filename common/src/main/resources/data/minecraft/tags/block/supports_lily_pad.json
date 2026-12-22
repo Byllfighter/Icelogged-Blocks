@@ -1,6 +1,7 @@
 {
   "values": [
     "iceloggedblocks:icelogged",
-    "iceloggedblocks:frosted_icelogged"
+    "iceloggedblocks:frosted_icelogged",
+    "iceloggedblocks:brittle_icelogged"
   ]
 }

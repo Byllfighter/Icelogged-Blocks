@@ -1,44 +1,43 @@
 package com.nottouchedgrass.icelogged.mixin;
 
-import com.nottouchedgrass.icelogged.CommonClass;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.nottouchedgrass.icelogged.Constants;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.FrostedIceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(FrostedIceBlock.class)
 public class FrostedIceBlockMixin {
-    @Redirect(
+    @WrapOperation(
             method = "neighborChanged",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"
             )
     )
-    private boolean neighborChanged(BlockState instance, Object o) {
-        if (instance.is((Block) o)) return true;
-        if (o == this) {
-            instance.is(CommonClass.FROSTED_ICELOGGED_BLOCK.get());
+    private boolean neighborChanged(BlockState instance, Object o, Operation<Boolean> original) {
+        if (original.call(instance, o)) {
+            return true;
         }
-        return false;
+        return instance.is(TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Constants.MODID, "frosted")));
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "fewerNeigboursThan",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"
             )
     )
-    private boolean fewerNeigboursThan(BlockState instance, Object o) {
-        if (instance.is((Block) o)) return true;
-        if (o == this) {
-            instance.is(CommonClass.FROSTED_ICELOGGED_BLOCK.get())  ;
+    private boolean fewerNeigboursThan(BlockState instance, Object o, Operation<Boolean> original) {
+        if (original.call(instance, o)) {
+            return true;
         }
-        return false;
+        return instance.is(TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Constants.MODID, "frosted")));
     }
 }

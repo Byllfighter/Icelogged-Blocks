@@ -1,0 +1,21 @@
+{
+    "model": {
+        "type": "minecraft:composite",
+
+        "models": [
+			{
+				"type": "minecraft:special",
+
+				"base": "minecraft:block/brittle_ice_0",
+				"model": {
+						"type": "iceloggedblocks:icelogged_special_renderer"
+				}
+			},
+			{
+				"type": "minecraft:model",
+				"model": "minecraft:block/brittle_ice_0"
+			}
+		]
+	}
+   
+}

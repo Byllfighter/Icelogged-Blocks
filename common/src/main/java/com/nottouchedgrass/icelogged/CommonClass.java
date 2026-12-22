@@ -1,7 +1,9 @@
 package com.nottouchedgrass.icelogged;
 
+import com.nottouchedgrass.icelogged.blockentities.BrittleIceloggedBlockEntity;
 import com.nottouchedgrass.icelogged.blockentities.FrostedIceloggedBlockEntity;
 import com.nottouchedgrass.icelogged.blockentities.IceloggedBlockEntity;
+import com.nottouchedgrass.icelogged.blocks.BrittleIceloggedBlock;
 import com.nottouchedgrass.icelogged.blocks.FrostedIceloggedBlock;
 import com.nottouchedgrass.icelogged.blocks.IceloggedBlock;
 import com.nottouchedgrass.icelogged.client.CommonClassClient;
@@ -40,6 +42,9 @@ public class CommonClass {
     public static final UniversalRegistryObject<Block, Block> FROSTED_ICELOGGED_BLOCK = REGISTRY.registerBlock(Identifier.fromNamespaceAndPath(Constants.MODID, "frosted_icelogged"), FrostedIceloggedBlock::new, ()->BlockBehaviour.Properties.ofFullCopy(Blocks.ICE));
     public static final UniversalRegistryObject<BlockEntityType<?>, BlockEntityType<FrostedIceloggedBlockEntity>> FROSTED_ICELOGGED_BLOCK_ENTITY = REGISTRY.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(Constants.MODID, "frosted_icelogged"), () -> new BlockEntityType<>(FrostedIceloggedBlockEntity::new, Set.of(FROSTED_ICELOGGED_BLOCK.get())));
 
+    public static final UniversalRegistryObject<Block, Block> BRITTLE_ICELOGGED_BLOCK = REGISTRY.registerBlock(Identifier.fromNamespaceAndPath(Constants.MODID, "brittle_icelogged"), BrittleIceloggedBlock::new, ()->BlockBehaviour.Properties.ofFullCopy(Blocks.BRITTLE_ICE));
+    public static final UniversalRegistryObject<Item, BlockItem> BRITTLE_ICELOGGED_BLOCK_ITEM = REGISTRY.registerItem(Identifier.fromNamespaceAndPath(Constants.MODID, "brittle_icelogged"), properties -> new BlockItem(BRITTLE_ICELOGGED_BLOCK.get(), properties), ()->new Item.Properties().useBlockDescriptionPrefix());
+    public static final UniversalRegistryObject<BlockEntityType<?>, BlockEntityType<BrittleIceloggedBlockEntity>> BRITTLE_ICELOGGED_BLOCK_ENTITY = REGISTRY.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(Constants.MODID, "brittle_icelogged"), () -> new BlockEntityType<>(BrittleIceloggedBlockEntity::new, Set.of(BRITTLE_ICELOGGED_BLOCK.get())));
 
     // The loader specific projects are able to import and use any code from the common project. This allows you to
     // write the majority of your code here and load it from your loader specific projects. This example has some
@@ -47,7 +52,7 @@ public class CommonClass {
     public static void init(Object bus) {
         REGISTRY.init(bus);
         if (Services.PLATFORM.isClient()) {
-            CommonClassClient.init();
+            CommonClassClient.init(bus);
         }
     }
 }

@@ -4,9 +4,9 @@ import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.nottouchedgrass.icelogged.IceloggedBlockUtils;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,6 +28,6 @@ public abstract class BiomeMixin {
             boolean original,
             @Local(name = "blockState") BlockState blockState
     ) {
-        return original || blockState.getBlock() instanceof LiquidBlockContainer;
+        return original || IceloggedBlockUtils.canContainWater(blockState.getBlock());
     }
 }

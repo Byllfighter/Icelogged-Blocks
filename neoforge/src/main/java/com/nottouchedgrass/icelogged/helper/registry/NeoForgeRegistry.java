@@ -48,7 +48,7 @@ public class NeoForgeRegistry implements UniversalRegistry {
                 return DeferredRegister.createBlocks(ns);
             }
 
-            return DeferredRegister.create(registry, ns);
+            return DeferredRegister.create(registry.key(), ns);
         });
     }
 

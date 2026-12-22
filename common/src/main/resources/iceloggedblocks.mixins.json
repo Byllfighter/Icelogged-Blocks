@@ -8,8 +8,9 @@
     "BiomeMixin",
     "BlockPropertiesAccessor",
     "FrostedIceBlockMixin",
-    "ItemsAccessor",
+    "IceBlockMixin",
     "ItemStackMixin",
+    "LevelChunkMixin",
     "ReplaceDiskMixin",
     "ServerLevelMixin",
     "SimpleStateProviderAccessor"
@@ -17,9 +18,7 @@
   "client": [
     "client.BlockEntityRenderStateAccessor",
     "client.FeatureRenderDispatcherMixin",
-    "client.HalfTransparentBlockMixin",
-    "client.ModelBlockRendererMixin",
-    "client.SpecialModelRenderersMixin"
+    "client.ModelBlockRendererMixin"
   ],
   "server": [],
   "injectors": {

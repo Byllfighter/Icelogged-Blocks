@@ -11,12 +11,14 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -47,9 +49,6 @@ public class IceloggedBlockEntityRenderer implements BlockEntityRenderer<Icelogg
         if (blockEntity.innerState.isPresent() && blockEntity.innerBlockEntity.isPresent()) {
             Minecraft mc = Minecraft.getInstance();
             BlockEntity innerBlockEntity = BlockEntity.loadStatic(state.blockPos, blockEntity.innerState.get(), blockEntity.innerBlockEntity.get(), blockEntity.getLevel().registryAccess());
-            //innerBlockEntity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, blockEntity.getLevel().registryAccess(), blockEntity.innerBlockEntity.get()));
-            //innerBlockEntity.setBlockState(blockEntity.innerState.get());
-            //((BlockEntityAccessor)innerBlockEntity).iceloggedblocks$setWorldPosition(blockEntity.getBlockPos());
             if (innerBlockEntity != null) {
                 BlockEntityRenderer<BlockEntity, BlockEntityRenderState> blockEntityRenderer = mc.getBlockEntityRenderDispatcher().getRenderer(innerBlockEntity);
                 if (blockEntityRenderer != null) {
@@ -75,6 +74,9 @@ public class IceloggedBlockEntityRenderer implements BlockEntityRenderer<Icelogg
 
     @Override
     public void submit(IceloggedBlockEntityRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        //MovingBlockRenderState movingBlockRenderStat = new MovingBlockRenderState();
+        //movingBlockRenderStat.blockState = Blocks.STONE.defaultBlockState();
+        //submitNodeCollector.submitMovingBlock(poseStack, movingBlockRenderStat, 0);
         state.innerState.ifPresent(blockState -> {
             Minecraft mc =  Minecraft.getInstance();
             poseStack.pushPose();

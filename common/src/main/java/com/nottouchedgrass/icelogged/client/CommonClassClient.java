@@ -1,13 +1,32 @@
 package com.nottouchedgrass.icelogged.client;
 
+import com.mojang.serialization.MapCodec;
+import com.nottouchedgrass.icelogged.CommonClass;
+import com.nottouchedgrass.icelogged.Constants;
+import com.nottouchedgrass.icelogged.blockentities.FrostedIceloggedBlockEntity;
+import com.nottouchedgrass.icelogged.blockentities.IceloggedBlockEntity;
+import com.nottouchedgrass.icelogged.blocks.FrostedIceloggedBlock;
+import com.nottouchedgrass.icelogged.client.renderers.IceloggedBlockEntityRenderState;
+import com.nottouchedgrass.icelogged.client.renderers.IceloggedBlockEntityRenderer;
 import com.nottouchedgrass.icelogged.client.renderers.IceloggedBlockEntitySpecialRenderer;
+import com.nottouchedgrass.icelogged.helper.registry.UniversalRegistry;
+import com.nottouchedgrass.icelogged.helper.registry.UniversalRegistryObject;
 import com.nottouchedgrass.icelogged.payloads.S2CUpdateBlockEntity;
+import com.nottouchedgrass.icelogged.platform.Services;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
 
@@ -28,7 +47,17 @@ public class CommonClassClient {
     }
     public static final Map<BlockEntityUpdateFunctionKey, BlockEntityUpdateFunctionValue> BLOCK_ENTITY_UPDATE = new ConcurrentHashMap<>();
 
-    public static void init() {
+    public static UniversalRegistry REGISTRY = Services.PLATFORM.createUniversalRegistry();
+
+    public static final UniversalRegistryObject<BlockEntityRendererProvider<?, ?>, BlockEntityRendererProvider<IceloggedBlockEntity, IceloggedBlockEntityRenderState>> ICELOGGED_BLOCK_ENTITY_RENDERER = REGISTRY.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, CommonClass.ICELOGGED_BLOCK_ENTITY.id(), ()->IceloggedBlockEntityRenderer::new);
+    public static final UniversalRegistryObject<BlockEntityRendererProvider<?, ?>, BlockEntityRendererProvider<IceloggedBlockEntity, IceloggedBlockEntityRenderState>> FROSTED_ICELOGGED_BLOCK_ENTITY_RENDERER = REGISTRY.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, CommonClass.FROSTED_ICELOGGED_BLOCK_ENTITY.id(), ()->IceloggedBlockEntityRenderer::new);
+    public static final UniversalRegistryObject<BlockEntityRendererProvider<?, ?>, BlockEntityRendererProvider<IceloggedBlockEntity, IceloggedBlockEntityRenderState>> BRITTLE_ICELOGGED_BLOCK_ENTITY_RENDERER = REGISTRY.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, CommonClass.BRITTLE_ICELOGGED_BLOCK_ENTITY.id(), ()->IceloggedBlockEntityRenderer::new);
+
+    public static final UniversalRegistryObject<MapCodec<? extends SpecialModelRenderer.Unbaked<?>>, MapCodec<IceloggedBlockEntitySpecialRenderer.Unbaked>> ICELOGGED_SPECIAL_RENDERER = REGISTRY.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, Identifier.fromNamespaceAndPath(Constants.MODID, "icelogged_special_renderer"), ()->IceloggedBlockEntitySpecialRenderer.Unbaked.MAP_CODEC);
+
+
+    public static void init(Object bus) {
+        REGISTRY.init(bus);
     }
 
     public static void onTick(Minecraft client) {

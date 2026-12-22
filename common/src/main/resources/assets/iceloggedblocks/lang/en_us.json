@@ -1,5 +1,6 @@
 {
   "block.iceloggedblocks.icelogged": "Frozen Block",
   "block.iceloggedblocks.icelogged.contains": "Contains: %s",
-  "block.iceloggedblocks.frosted_icelogged": "Frozen Block"
+  "block.iceloggedblocks.frosted_icelogged": "Frozen Block",
+  "block.iceloggedblocks.brittle_icelogged": "Brittle Frozen Block"
 }

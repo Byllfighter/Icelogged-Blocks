@@ -1,6 +1,7 @@
 package com.nottouchedgrass.icelogged.mixin;
 
 import com.nottouchedgrass.icelogged.CommonClass;
+import com.nottouchedgrass.icelogged.IceloggedBlockUtils;
 import com.nottouchedgrass.icelogged.blockentities.FrostedIceloggedBlockEntity;
 import com.nottouchedgrass.icelogged.blockentities.IceloggedBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -120,7 +121,7 @@ public abstract class ReplaceDiskMixin {
         boolean isIcelogged = false;
         if (this._IceloggedBlocks$canBeIcelogged) {
             BlockState waterState = instance.getBlockState(blockPos);
-            if (waterState.getBlock() instanceof LiquidBlockContainer && !(waterState.getBlock() instanceof LiquidBlock)) {
+            if (IceloggedBlockUtils.canContainWater(waterState.getBlock())) {
                 BlockState newState = CommonClass.FROSTED_ICELOGGED_BLOCK.get().defaultBlockState();
                 IceloggedBlockEntity blockEntity = new FrostedIceloggedBlockEntity(blockPos, newState);
                 blockEntity.innerState = Optional.of(waterState.trySetValue(BlockStateProperties.WATERLOGGED, false));
